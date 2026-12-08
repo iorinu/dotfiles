@@ -1,5 +1,5 @@
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.2-astra"
+model_reasoning_effort = "medium"
 notify = [
     "/Users/iori/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
     "turn-ended",
@@ -24,6 +24,12 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/Users/iori/src/github.com/iorinu/ioridram"]
+trust_level = "trusted"
+
+[projects."/Users/iori/src/github.com/iorinu/Melete"]
+trust_level = "trusted"
+
+[projects."/Users/iori/.hermes/cache/scratch/melete-ai-review-preview-A594D2B7-AC84-459D-AEA5-CE54A5C9D09B"]
 trust_level = "trusted"
 
 [tui]
@@ -116,6 +122,12 @@ enabled = true
 [plugins."unified-computer-use@openai-bundled"]
 enabled = true
 
+[plugins."plan@openai-bundled"]
+enabled = true
+
+[plugins."swift-lsp@claude-plugins-official"]
+enabled = true
+
 [features]
 hooks = true
 js_repl = false
@@ -123,7 +135,7 @@ js_repl = false
 [mcp_servers.node_repl]
 args = []
 command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
-env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY"]
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_APP_RUNTIME_CLI_PATH"]
 startup_timeout_sec = 120
 
 [mcp_servers.node_repl.env]
@@ -138,10 +150,11 @@ NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1111.21308"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/iori/.codex/plugins/cache/openai-bundled/browser/26.1111.21308/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1120.50957"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/iori/.codex/plugins/cache/openai-bundled/browser/26.1120.50957/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_SERVICE_PATH = "/Users/iori/.codex/computer-use/Codex Computer Use.app"
 CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
 
 [mcp_servers.computer-use]
 command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"
@@ -170,20 +183,29 @@ migratedFollowUpQueueToSteer = true
 [hooks.state]
 
 [hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:0"]
-trusted_hash = "sha256:3854f8501763b92012b4def8de676279493adfbaec8cc1d00ce72b8e80341b1c"
+trusted_hash = "sha256:0256f388e28198ca1dcc4fa89a5564ee9f9f70c5b8c719d106ae2900fe2f2bc7"
+trusted_content_hash = "sha256:6f3b0375cafaab7938872ce903593b7d47982954c18c681a55a7e8b86b7d2dcf"
 
 [hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:1"]
-trusted_hash = "sha256:34d8e6e4abd36e2448fe0032fd7a20e075b3c985eea7290379689add51264a03"
+trusted_hash = "sha256:753a4bbaaf927f658539c4c187ba2315bce3372ac507a60db62394125e45a3f1"
+trusted_content_hash = "sha256:6f3b0375cafaab7938872ce903593b7d47982954c18c681a55a7e8b86b7d2dcf"
 
 [hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:2"]
-trusted_hash = "sha256:2ebad29288ff7fb558b111a94eea88404fdd80f7739be1bea8098ddea09b31d0"
+trusted_hash = "sha256:bc1bb58c3a7b7e48b54f872fb8cb3aabb8ec320852c443ecc6427a51ce106ae9"
+trusted_content_hash = "sha256:6f3b0375cafaab7938872ce903593b7d47982954c18c681a55a7e8b86b7d2dcf"
 
 [hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_end:0:0"]
-trusted_hash = "sha256:5612c7e3703ff80a8463df9f42b5c4c21a21578c072ea585f90ebcfca2547929"
+trusted_hash = "sha256:43bef028d4c86d122e80e19b44fef9d602993908986e677828c7a468e52b1251"
+trusted_content_hash = "sha256:6f3b0375cafaab7938872ce903593b7d47982954c18c681a55a7e8b86b7d2dcf"
 
 [hooks.state."vercel@claude-plugins-official:hooks/hooks.json:post_tool_use:0:0"]
 trusted_hash = "sha256:8e8342b887788e4149d3d19edddfea5bde6b45162d036fa611b32538d1dad97b"
 enabled = true
+trusted_content_hash = "sha256:6f3b0375cafaab7938872ce903593b7d47982954c18c681a55a7e8b86b7d2dcf"
 
 [hooks.state."/Users/iori/.codex/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:8baa748103c422adf8310603adb0db97e6bce45733bb8f6e7ef260fccb62b8ff"
+
+[hooks.state."vercel@claude-plugins-official:hooks/hooks.json:session_start:0:3"]
+trusted_hash = "sha256:1d01b89f7ea28e733ad7a30634350f167b3e358b6f3479d09a415f51580f77b8"
+trusted_content_hash = "sha256:6f3b0375cafaab7938872ce903593b7d47982954c18c681a55a7e8b86b7d2dcf"
