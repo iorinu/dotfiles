@@ -2,9 +2,9 @@
 
 macOSとWSL Ubuntuで使う個人設定ファイル群。
 
-Nix/Home Managerへ段階的に移行しています。WSLではGit、Neovim、共通CLI、Bash、Zsh、AI設定をHome Managerで管理し、macOSでも`iori@macos`を適用済みです。macOSでは共通CLI、Neovim、Zsh、lazygit・zeno・termrainの設定、`.nbrc`、AI設定、Ghostty/WezTerm/herdr設定を移行済みです。Git設定・identityは対象外です。Homebrewの重複CLI 9種（`bat`、`fd`、`fzf`、`gh`、`ghq`、`jq`、`lazygit`、`neovim`、`zoxide`）は削除済みで、`ripgrep`はNix版をユーザーPATHに、Homebrew版をHomebrew `opencode`の依存として維持しています。実装状況と検証範囲は[移行計画](docs/nix-migration.md)を参照してください。
+Nix/Home Managerへ段階的に移行しています。WSLではGit、Neovim、共通CLI、Bash、Zsh、AI設定を宣言していますが、過去に適用されたが今回のパス変更は未適用・実機未検証です。macOSでは共通CLI、Neovim、Zsh、lazygit・zeno・termrainの設定、`.nbrc`、AI設定、Ghostty/WezTerm/herdr設定を管理しています。Hermesの通常ファイル`~/.hermes/config.yaml`はmacOSでは手動管理し、GitソースをHome Managerで配置しません。Git設定・identityは対象外です。Homebrewの重複CLI 9種（`bat`、`fd`、`fzf`、`gh`、`ghq`、`jq`、`lazygit`、`neovim`、`zoxide`）は削除済みで、`ripgrep`はNix版をユーザーPATHに、Homebrew版をHomebrew `opencode`の依存として維持しています。実装状況と検証範囲は[移行計画](docs/nix-migration.md)を参照してください。
 
-今回の受入範囲では、通常のZsh起動/Keychain、ZLE UI、残りのNeovimプラグイン/LSP/AI、GUI操作、実ノート・天気/ネットワークなどの追加実環境検証と実際のrollbackは必須ではなく、未検証の制限として記録しています。Neovimのプラグイン管理はlazy.nvimを継続し、macOSシステム設定をNix/nix-darwinで管理する予定はありません。HomebrewのFormula整理などは未決で、実施承認されていません。詳細は[移行計画](docs/nix-migration.md)を参照してください。
+今回の受入範囲では、通常のZsh起動/Keychain、ZLE UI、残りのNeovimプラグイン/LSP/AI、GUI操作、実ノート・天気/ネットワークなどの追加実環境検証と実際のrollbackは必須ではなく、未検証の制限として記録しています。2026-12-11の更新宣言を含むNix-only temporary snapshotではoffline flake checkとmacOS activationPackage buildが成功しましたが、実repo全体のflake checkではありません。Home Manager適用は行っておらず、WSL実機も未検証です。Neovimのプラグイン管理はlazy.nvimを継続し、macOSシステム設定をNix/nix-darwinで管理する予定はありません。HomebrewのFormula整理などは未決で、実施承認されていません。詳細は[移行計画](docs/nix-migration.md)を参照してください。
 
 ## 構成
 
@@ -17,13 +17,10 @@ Nix/Home Managerへ段階的に移行しています。WSLではGit、Neovim、�
 | `nvim/` | 従来パスに保持するGit管理外のローカル画像 |
 | `wezterm/` | WezTerm ターミナル設定 — 透過・グラデーション背景、カスタムキーバインド |
 | `git/` | `.gitconfig` — ghq root、GitHub credential 設定 |
-| `claude/` | 切り替え前のClaude Code設定ソース（保持中） |
+| `.config/legacy/stow/{claude,codex,hermes,opencode}/` | 旧AIルートのソース（元の階層を保持） |
 | `.claude/` | プロジェクト用Claude Code skills（今回の移行対象外） |
-| `codex/` | 切り替え前のCodex設定・LaunchAgentソース（保持中） |
 | `ghostty/` | Ghostty の設定 |
 | `herdr/` | herdr の設定 |
-| `hermes/` | 切り替え前のHermesソースとGit追跡済み`config.yaml`（保持中） |
-| `opencode/` | 切り替え前のOpenCode設定ソース（保持中） |
 | `lazygit/` | 従来パスに保持するランタイムファイルと`.gitignore` |
 | `homebrew/` | Brewfile — Homebrew でインストールしたパッケージ一覧 |
 | `termrain/` | 従来パスに保持するGit管理外`config.toml` |
@@ -32,11 +29,11 @@ Nix/Home Managerへ段階的に移行しています。WSLではGit、Neovim、�
 
 ランタイムファイルとGit管理外のローカルファイルは従来パスに残しています。画像も移動せず、`.config/nvim/amadeus_frames`から`../../nvim/.config/nvim/amadeus_frames`へのローカルリンクで参照します。このリンクはGit・Home Managerの管理外です。WSLでは配置整理後のNeovimソース参照宣言を更新済みですが、新配置の適用・動作確認は未検証です。今後のmacOS移行にWSL検証を必須条件とはしません。
 
-AI設定はmacOSでHome Managerへ切り替え済みです。追跡済み旧ソース14ファイルを復元・他Stow利用者向けに保持し、旧Stowリンク18件は同じ親ディレクトリの`.stow-backup-nix-20261001T154203`名で退避しました。AI 15 leaf（14非認証ファイルと従来パスのHermes YAMLリンク）はHome Manager管理です。旧ソースと新配置コピーの差分はSOUL末尾のCodex参照先変更のみです。Hermes YAMLの内容は確認対象外です。プロジェクトの`.claude/skills`も対象外です。
+AI設定の旧ルート整理後のパス変更は、macOS・WSLのどちらにも適用していません。旧AIルートの追跡ソース14件は`.config/legacy/stow/{claude,codex,hermes,opencode}/`に、Hermes YAML 1件は`.config/hermes/config.yaml`にあります。macOSの現行`~/.hermes/config.yaml`は別の通常ファイルで、手動管理を維持し、変更・置換しません。検証範囲と復旧上の注意は[旧AIルート整理の記録](docs/nix-migration.md#2026-12-11-旧aiルート整理の現状)を参照してください。プロジェクトの`.claude/skills`は対象外です。
 
-Ghostty、WezTerm、herdrの追跡設定4ファイルは`.config/{ghostty,wezterm,herdr}/`に配置し、macOS構成の個別leafとしてHome Managerへ切り替え済みです。GUIアプリ導入はHomebrewのままで、ディレクトリ全体は管理しません。GUI 4 leafもHome Manager管理で、AIと合わせてgeneration 8が有効です。退避した旧Stowリンク18件のリンク文字列と解決先は維持しています。WezTermは旧親ディレクトリリンクを退避し、同名の実ディレクトリに設定2 leafを配置しました。herdrのログ・socket・session.json等のランタイム、AIの認証情報・ログ・他プロフィールは対象外です。旧ソースは復元・他Stow利用者のため保持します。
+Ghostty、WezTerm、herdrの追跡設定4ファイルは`.config/{ghostty,wezterm,herdr}/`に配置し、macOS構成の個別leafとしてHome Managerへ切り替え済みです。GUIアプリ導入はHomebrewのままで、ディレクトリ全体は管理しません。GUI 4 leafもHome Manager管理で、AIと合わせてgeneration 8が有効です。退避した旧Stowリンクのバックアップは保持していますが、AI旧パスを指すリンクは復元前に解決できない可能性があります。詳細は[移行計画](docs/nix-migration.md)を参照してください。WezTermは旧親ディレクトリリンクを退避し、同名の実ディレクトリに設定2 leafを配置しました。herdrのログ・socket・session.json等のランタイム、AIの認証情報・ログ・他プロフィールは対象外です。Ghostty等のAI以外の旧ソースは従来どおり保持します。
 
-AI設定はmacOSとWSLの両方でHome Managerへ移行済みです。macOS専用のCodex LaunchAgent、ChatGPT Desktop連携、RunCat定期処理はWSLへ移植していません。認証情報、履歴、ログ、ランタイムデータは管理対象外です。移行済みAI/GUIパッケージをStowで再適用しないでください。
+AI設定のHome Manager宣言は両ホストにありますが、今回の旧ソース/YAMLパス変更は両ホスト未適用です。WSLはHermes YAMLの宣言のみ移行済みで、適用・実機状態は未検証です。macOSの`~/.hermes/config.yaml`は手動管理し、Gitソースを配置しません。macOS専用のCodex LaunchAgent、ChatGPT Desktop連携、RunCat定期処理はWSLへ移植していません。認証情報、履歴、ログ、ランタイムデータは管理対象外です。移行済みAI/GUIパッケージをStowで再適用しないでください。
 
 ## セットアップ
 
@@ -56,7 +53,7 @@ WSLのHome Manager設定ではGitのユーザー名とメールアドレスを�
 
 ### macOS
 
-Home Manager構成`iori@macos`は適用済みで、generation 8が現在の世代、generation 1〜8が利用可能です。macOS arm64上で2026-10-19に承認済みの入力更新と`home-manager switch --flake '.#iori@macos' --no-write-lock-file`が成功しました。更新内容と限定検証、適用上の制限は[2026-10-19更新記録](docs/nix-migration.md#2026-10-19-更新適用と検証記録)を参照してください。2026-10-08以前の記録は[2026-10-08更新記録](docs/nix-migration.md#2026-10-08-更新適用と検証記録)および[2026-10-07検証記録](docs/nix-migration.md#2026-10-07-検証と復旧記録)にあります。
+過去の記録ではHome Manager構成`iori@macos`のgeneration 8が有効でした。これは今回の変更前の履歴で、現行世代やリンク状態は未確認です。macOSの`~/.hermes/config.yaml`は通常ファイルのまま手動管理し、GitソースをHome Managerから配置しません。今回の更新宣言を含むNix-only temporary snapshotでoffline checkとactivationPackage buildは成功しましたが、実repo全体のflake checkではありません。Home Manager適用には別途明示承認が必要で、今回は行っていません。過去の更新記録は[2026-10-19更新記録](docs/nix-migration.md#2026-10-19-更新適用と検証記録)および[過去の更新記録](docs/nix-migration.md)を参照してください。
 
 現在のgeneration 8から2026-10-19の更新前へ戻す最新のrollback pointはgeneration 7です。2026-10-08更新前のgeneration 6、およびAI/GUI切替前のgeneration 5へ戻す手順とは別で、実切り戻しには別途明示承認が必要です。世代切替だけでは旧Stowリンクやout-of-storeの現在のソースは戻りません。詳しくは[ロールバック](docs/nix-migration.md#ロールバック)と[2026-10-19更新記録](docs/nix-migration.md#2026-10-19-更新適用と検証記録)を参照してください。
 

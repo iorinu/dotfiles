@@ -2,6 +2,12 @@
 
 ## 概要
 
+### 現在の状態（2026-12-11）
+
+macOSの`~/.hermes/config.yaml`は通常ファイルとして手動管理する。`hosts/macos.nix`ではこのファイルの配置宣言を行わず、Git管理ソースを適用しない。macOSの他のHermes設定宣言は維持する。WSLではHermes YAMLのHome Manager宣言だけが移行済みだが、適用・実機状態は未検証である。
+
+更新したmacOS宣言を含むNix-only temporary snapshotで`nix flake check --offline --no-write-lock-file`とmacOS activationPackage build（`--offline --no-link --no-write-lock-file`）が成功した。checkには`unknown homeManagerModules`出力warningがあった。生成generationでは`home-files/.hermes/config.yaml`は存在せず、`SOUL.md`は存在する。これはsnapshot検証であり、実repo全体のflake checkではない。Home Managerの実適用は行っていない。macOS/WSL hostのNix parseは成功し、WSL宣言の新パスは静的確認したが、WSL実機は未検証である。旧ソース、旧世代パス、復旧用の配置は維持する。
+
 このリポジトリの設定を、macOSと実験用のWSL Ubuntuから同じソースで管理できるようにするための移行計画を記録する。
 
 最初からすべてをNixへ置き換えず、次の構成を目標に段階的に移行する。
@@ -61,7 +67,7 @@ macOSではzenoの`config.yml`、`~/.nbrc`、termrainの`config.example.toml`と
 
 Git設定とGit identityはmacOS Home Managerの対象外で、Stow管理を継続する。Homebrewの`bat`、`fd`、`fzf`、`gh`、`ghq`、`jq`、`lazygit`、`neovim`、`zoxide`は削除済みで、`ripgrep`はNix版をユーザーPATH用、Homebrew版をHomebrew `opencode`の依存用に維持する。その他のFormula/Cask整理は依頼対象外である。
 
-### AI設定（macOS適用済み）
+### AI設定（旧ルート整理前の適用記録）
 
 追跡済みの旧ソース14ファイルは残したまま、準備コピー14ファイルを`.config/claude/`、`.config/codex/`、`.config/hermes/`、`.config/opencode/`へ配置した。コピーはSOUL末尾のCodex参照パス変更を除き、現在の旧ソースとバイト一致する。Codexの後続変更も同期済みである。旧ソースは削除していない。
 
@@ -694,3 +700,23 @@ NixとStowを同時に適用して解決しようとしない。
 決定済み: macOSシステム設定はNix/nix-darwinで管理せず、導入予定もない。Neovimプラグイン管理はlazy.nvimを継続する。macOSユーザー環境はHome Manager、GUIアプリとBrewfileはHomebrewで管理する。
 
 未決事項の判断を移行の一律の前提条件にはしない。WSL UbuntuへのNix導入、共通CLI、Git、Neovim、Bash、Zshの設定配置と、macOSのHome Manager適用（共通CLI・Neovim・Zsh・lazygit・zeno・nb・termrain・AI・GUI設定）は実施済みで、現在generation 8である。2026-10-07、10-08、10-19に限定したCLI/設定機能確認を行った。今回の受入では追加のネイティブ実環境検証および実rollback roundtripは不要で、未検証の制限として記録する。通常の対話シェル起動は未確認で、既存起動処理が読む`~/.local/bin/env`やKeychainにはアクセスしていない。Neovimは今回の設定なしバッファ確認に加え、過去に51宣言の読み込みと特定2 pluginを確認したが、その他のlazy pluginと全編集・GUI・描画・LSP・AI機能は未確認。zeno CLI、一時ノートブックでのnb操作は確認した一方、ZLE統合、実ノート、実`.nbrc`を使う操作は未確認。termrain実設定の構文・ネットワーク機能も未検証。macOSシステム設定のNix管理は予定せず、WSLの別途作業はmacOS側の完了条件にしない。その他のHomebrew Formula選択とmacOS Git identity整合は未決で、実装承認されていない。
+
+## 2026-12-11 旧AIルート整理の現状
+
+この追記は上記の移行・適用記録を過去の記録として保持し、旧AIルート整理の現在の状態を示す。過去の「旧ソースを保持」との記述は当時の状態であり、現在の移動後状態とは区別する。
+
+- 旧4ルートから移した15ファイルのうち14件は `.config/legacy/stow/{claude,codex,hermes,opencode}/` に元の階層を保ち、Hermes YAML 1件は `.config/hermes/config.yaml` に置いた。15件すべて、Git元blobとの一致を確認している。ユーザー確認によりYAMLを含めGit・Nixに収録してよい。15件すべてがlegacy配下という意味ではない。
+- macOS検証用の一時snapshotで `nix flake check --offline --no-write-lock-file` と `nix build --offline --no-link --no-write-lock-file path:SNAPSHOT#homeConfigurations."iori@macos".activationPackage` が成功した。checkでは未知の `homeManagerModules` 出力警告があった。これはsnapshotの検証であり、実リポジトリ全体のflake checkではない。
+- `~/.hermes/config.yaml` は移動元とは別の通常ファイルであり、触れていない。内容も読んでいない。
+- macOSのYAML配置宣言削除前に生成したgeneration内の `home-files/.hermes/config.yaml` のrealpathが `/Users/iori/.dotfiles/.config/hermes/config.yaml` と一致することを確認した。この結果はmacOSの宣言削除前に限る。現在のmacOSにはYAML宣言がない。macOSの実際の `~/.hermes/config.yaml` は移動元と別の通常ファイルであり、変更・置換していない。実適用時は既存ファイルとの衝突・置換に注意する。
+- macOSのYAML宣言削除前は両ホストの宣言が新パスを参照していたが、これは削除前の履歴である。現在はWSLのみ新パスを参照し、macOSにはYAML宣言がない。パス変更はHome Manager未適用。Home Managerの `switch` / `activate` は実施しておらず、実適用には別途承認が必要。WSL実機は未検証。
+- Git/Nixへの収録はユーザー確認で許可されている。未追跡という記載は作業時点の状態であり、コミット後も有効な現状説明ではないため、固定的な未追跡状態とは記録しない。
+- Home Managerの実適用は未実施。WSL実機状態、旧パス参照の全件、移動後の旧世代互換性も未検証。世代を戻すだけでは移動したソースパスは復元されない。
+
+旧世代へ戻すには、`.config/legacy/stow/{name}/` を各旧ルートの元の階層へ戻す必要がある。Hermes YAMLは `.config/hermes/config.yaml` から `hermes/.hermes/config.yaml` へ戻し、macOS/WSLの宣言も旧参照へ戻す。いずれも移動先に既存ファイルがあれば上書きせず保護して停止する。世代切替だけではソースパスは復元されない。
+
+ただし、今回更新したmacOS宣言を旧世代復旧以外の目的で戻す必要はない。旧世代復旧手順を選ぶ場合に限り、旧ソース配置と宣言を復元する。
+
+更新宣言を含むNix-only temporary snapshotで`nix flake check --offline --no-write-lock-file`とmacOS activationPackage build（`--offline --no-link --no-write-lock-file`）が成功し、checkには未知の`homeManagerModules`出力warningがあった。生成generationでは`home-files/.hermes/config.yaml`が存在せず、`SOUL.md`が存在する。macOS/WSL hostのNix parse成功とWSL宣言の新パスの静的確認も済んだ。これは実repo全体のflake checkではなく、WSL実機も未検証である。
+
+通常ファイル`~/.hermes/config.yaml`はinode/size/modeが変わらず、そのまま維持されている。内容は読んでいない。生成activationのcleanup scriptを読み、管理リンクではない通常ファイルはskipされることを確認したが、実switchは行っておらず、cleanup以外を含む全副作用も未検証である。Home Manager適用は行っていない。この更新ではYAML/認証情報/`.env`の読取り、ファイル移動、Git操作、システム適用も行っていない。

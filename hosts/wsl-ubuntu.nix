@@ -41,7 +41,7 @@
     config.lib.file.mkOutOfStoreSymlink "/home/iori/src/github.com/iorinu/dotfiles/.config/hermes/skills/software-development/spec-driven-delivery/SKILL.md";
   # Git管理YAMLは実行時にリポジトリを参照し、値はNixで生成しない。
   home.file.".hermes/config.yaml".source =
-    config.lib.file.mkOutOfStoreSymlink "/home/iori/src/github.com/iorinu/dotfiles/hermes/.hermes/config.yaml";
+    config.lib.file.mkOutOfStoreSymlink "/home/iori/src/github.com/iorinu/dotfiles/.config/hermes/config.yaml";
 
   xdg.configFile."opencode/opencode.jsonc".source =
     config.lib.file.mkOutOfStoreSymlink "/home/iori/src/github.com/iorinu/dotfiles/.config/opencode/opencode.jsonc";
